@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Calce - A premium, elegant, and feature-rich scientific calculator with customizable themes, history tracking, and tactile sounds.">
+    <title>Calce - Premium Design Calculator</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="theme-glass-dark">
+    <!-- Background dynamic gradient elements -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+
+    <div class="app-container">
+        <!-- Main Calculator Layout -->
+        <main class="calculator-card" id="calculator-main">
+            <!-- Header section inside card -->
+            <header class="calc-header">
+                <div class="logo-area">
+                    <i class="fa-solid fa-calculator logo-icon"></i>
+                    <h1 class="logo-text">Calce</h1>
+                </div>
+                
+                <div class="control-actions">
+                    <!-- Sound Toggle -->
+                    <button class="icon-btn" id="sound-toggle-btn" title="Toggle Sound Feedback" aria-label="Toggle Sound">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </button>
+                    
+                    <!-- Theme Selector Toggle Dropdown -->
+                    <div class="theme-dropdown">
+                        <button class="icon-btn" id="theme-menu-btn" title="Change Theme" aria-label="Change Theme">
+                            <i class="fa-solid fa-palette"></i>
+                        </button>
+                        <div class="theme-menu" id="theme-menu">
+                            <button data-theme="theme-glass-dark" class="theme-opt active">Glass Dark</button>
+                            <button data-theme="theme-cyberpunk" class="theme-opt">Neon Cyberpunk</button>
+                            <button data-theme="theme-pastel" class="theme-opt">Pastel Sunrise</button>
+                            <button data-theme="theme-minimalist" class="theme-opt">Forest Minimalist</button>
+                        </div>
+                    </div>
+
+                    <!-- Image Upload Toggle -->
+                    <button class="icon-btn" id="upload-toggle-btn" title="Scan Math Problem" aria-label="Scan Math Problem">
+                        <i class="fa-solid fa-camera"></i>
+                    </button>
+
+                    <!-- History Toggle -->
+                    <button class="icon-btn" id="history-toggle-btn" title="View History" aria-label="View History">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Mode Switcher (Standard / Scientific / Scan) -->
+            <nav class="mode-switcher" aria-label="Calculator Modes">
+                <button class="mode-btn active" id="mode-std" data-mode="standard">Standard</button>
+                <button class="mode-btn" id="mode-sci" data-mode="scientific">Scientific</button>
+                <button class="mode-btn" id="mode-scan" data-mode="scan"><i class="fa-solid fa-camera" style="margin-right:6px;font-size:0.8rem"></i>Scan</button>
+            </nav>
+
+            <!-- Image Upload / Scan Panel (hidden by default) -->
+            <section class="scan-panel hidden" id="scan-panel" aria-label="Scan Math Problem">
+                <div class="scan-dropzone" id="scan-dropzone">
+                    <input type="file" id="scan-file-input" accept="image/*" hidden>
+                    <div class="scan-dropzone-content" id="scan-dropzone-content">
+                        <div class="scan-icon-ring">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                        </div>
+                        <p class="scan-title">Upload a Math Problem</p>
+                        <p class="scan-subtitle">Drag & drop an image or click to browse</p>
+                        <div class="scan-formats">Supports JPG, PNG, WEBP</div>
+                    </div>
+
+                    <!-- Image Preview State -->
+                    <div class="scan-preview hidden" id="scan-preview">
+                        <img id="scan-preview-img" alt="Uploaded math problem preview">
+                        <button class="scan-remove-btn" id="scan-remove-btn" title="Remove image">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Processing State -->
+                <div class="scan-processing hidden" id="scan-processing">
+                    <div class="scan-spinner">
+                        <div class="spinner-ring"></div>
+                        <i class="fa-solid fa-wand-magic-sparkles spinner-icon"></i>
+                    </div>
+                    <p class="scan-processing-text">Recognizing expression...</p>
+                    <div class="scan-progress-bar">
+                        <div class="scan-progress-fill" id="scan-progress-fill"></div>
+                    </div>
+                    <p class="scan-progress-label" id="scan-progress-label">Initializing OCR...</p>
+                </div>
+
+                <!-- Result State -->
+                <div class="scan-result hidden" id="scan-result">
+                    <div class="scan-result-card">
+                        <p class="scan-result-label">Recognized Expression</p>
+                        <div class="scan-result-expression" id="scan-result-expression"></div>
+                        <div class="scan-result-answer-wrap">
+                            <span class="scan-result-eq">=</span>
+                            <div class="scan-result-answer" id="scan-result-answer"></div>
+                        </div>
+                    </div>
+                    <div class="scan-actions">
+                        <button class="scan-action-btn scan-action-use" id="scan-use-btn">
+                            <i class="fa-solid fa-calculator"></i> Use in Calculator
+                        </button>
+                        <button class="scan-action-btn scan-action-retry" id="scan-retry-btn">
+                            <i class="fa-solid fa-rotate-right"></i> Scan Again
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Screen Display Area -->
+            <section class="display-section" aria-label="Calculator Display">
+                <!-- Expression / Input history line -->
+                <div class="expression-line" id="calc-expression" aria-live="polite"></div>
+                <!-- Current entry or Result line -->
+                <div class="result-line-container">
+                    <span class="error-indicator" id="error-badge">Error</span>
+                    <div class="result-line" id="calc-result" aria-live="polite">0</div>
+                </div>
+                <div class="display-status">
+                    <span class="angle-unit-badge" id="angle-unit">DEG</span>
+                </div>
+            </section>
+
+            <!-- Keypad Area -->
+            <section class="keypad-section" aria-label="Calculator Keypad">
+                <!-- Scientific Keypad Drawer (toggled via JS depending on mode) -->
+                <div class="keypad-scientific hidden" id="keypad-sci">
+                    <button class="btn btn-sci" id="btn-deg-rad" title="Toggle Degrees/Radians">Rad</button>
+                    <button class="btn btn-sci" data-val="sin" title="Sine">sin</button>
+                    <button class="btn btn-sci" data-val="cos" title="Cosine">cos</button>
+                    <button class="btn btn-sci" data-val="tan" title="Tangent">tan</button>
+                    <button class="btn btn-sci" data-val="^" title="Power">x<sup>y</sup></button>
+                    
+                    <button class="btn btn-sci" data-val="sqrt" title="Square Root">&radic;</button>
+                    <button class="btn btn-sci" data-val="log" title="Common Logarithm (base 10)">log</button>
+                    <button class="btn btn-sci" data-val="ln" title="Natural Logarithm (base e)">ln</button>
+                    <button class="btn btn-sci" data-val="pi" title="Pi">&pi;</button>
+                    <button class="btn btn-sci" data-val="e" title="Euler's Constant">e</button>
+                    
+                    <button class="btn btn-sci" data-val="!" title="Factorial">x!</button>
+                    <button class="btn btn-sci" data-val="(" title="Left Parenthesis">(</button>
+                    <button class="btn btn-sci" data-val=")" title="Right Parenthesis">)</button>
+                    <button class="btn btn-sci" data-val="exp" title="Exponential notation">EXP</button>
+                    <button class="btn btn-sci" data-val="mod" title="Modulo">mod</button>
+                </div>
+
+                <!-- Standard Keypad -->
+                <div class="keypad-standard" id="keypad-std">
+                    <!-- Row 1 -->
+                    <button class="btn btn-control" data-action="clear" id="btn-clear" title="Clear All">AC</button>
+                    <button class="btn btn-control" data-action="backspace" id="btn-backspace" title="Delete Last Entry"><i class="fa-solid fa-delete-left"></i></button>
+                    <button class="btn btn-control" data-val="%" title="Percentage">%</button>
+                    <button class="btn btn-op" data-val="/" title="Divide">&divide;</button>
+
+                    <!-- Row 2 -->
+                    <button class="btn btn-num" data-val="7">7</button>
+                    <button class="btn btn-num" data-val="8">8</button>
+                    <button class="btn btn-num" data-val="9">9</button>
+                    <button class="btn btn-op" data-val="*" title="Multiply">&times;</button>
+
+                    <!-- Row 3 -->
+                    <button class="btn btn-num" data-val="4">4</button>
+                    <button class="btn btn-num" data-val="5">5</button>
+                    <button class="btn btn-num" data-val="6">6</button>
+                    <button class="btn btn-op" data-val="-" title="Subtract">&minus;</button>
+
+                    <!-- Row 4 -->
+                    <button class="btn btn-num" data-val="1">1</button>
+                    <button class="btn btn-num" data-val="2">2</button>
+                    <button class="btn btn-num" data-val="3">3</button>
+                    <button class="btn btn-op" data-val="+" title="Add">+</button>
+
+                    <!-- Row 5 -->
+                    <button class="btn btn-num btn-double" data-val="0">0</button>
+                    <button class="btn btn-num" data-val=".">.</button>
+                    <button class="btn btn-equals" data-action="calculate" id="btn-equals" title="Calculate">=</button>
+                </div>
+            </section>
+
+            <!-- Slide-in History Drawer -->
+            <aside class="history-drawer" id="history-drawer" aria-label="Calculation History">
+                <div class="history-header">
+                    <h2>History</h2>
+                    <button class="icon-btn" id="history-close-btn" aria-label="Close History">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div class="history-list" id="history-list">
+                    <!-- History entries will be generated dynamically -->
+                    <div class="empty-history">No history yet</div>
+                </div>
+                <div class="history-footer">
+                    <button class="btn-clear-history" id="clear-history-btn">
+                        <i class="fa-solid fa-trash-can"></i> Clear History
+                    </button>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <!-- Script imports -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
